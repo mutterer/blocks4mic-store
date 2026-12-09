@@ -2,7 +2,7 @@
 
 Reusable blocks for [Blocks4Mic](https://github.com/mutterer/blocks4mic), the Fiji plugin for visual microscopy workflows.
 
-Open the **Store** category in Blocks4Mic to browse available blocks by category, search their titles/authors/descriptions, review their code, and add one to your workspace. Imported blocks are editable and are saved with the workflow. Importing does not execute code. A network connection is needed to browse or refresh the catalogue; saved workflows keep their imported code and do not need the store to run.
+Open the **Store** category in Blocks4Mic to browse available blocks by category, search their titles/authors/descriptions, review their code, and add one to your workspace. Before import, a security dialog warns that blocks contain arbitrary unsandboxed code which can access files, the network, and connected hardware when run. Confirm with **Add block**, or choose **Cancel** to leave the canvas unchanged. Imported blocks are editable and are saved with the workflow. Importing does not execute code. A network connection is needed to browse or refresh the catalogue; saved workflows keep their imported code and do not need the store to run.
 
 ## Available blocks
 
