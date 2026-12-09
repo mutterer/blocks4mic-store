@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "fiji-find-maxima",
+  "title": "Find Maxima (Fiji)",
+  "author": "Jerome Mutterer",
+  "description": "Find bright local maxima in the current image using Fiji. Returns pixel positions and the number of detected spots. Acquire an image before this block.",
+  "version": "1.0.0",
+  "block": {
+    "type": "fiji_processing",
+    "fields": {
+      "LABEL": "Find Maxima"
+    },
+    "extraState": {
+      "code": "// Runs inside the Fiji instance that launched Blocks4Mic.\n// Assign the output JSON dictionary to results; Appose returns it to Blocks4Mic.\n// The transferred image is already selected and stays hidden during processing.\n// Detect bright objects on a dark background, like the Python example.\n// Add \"light\" to the options only for dark objects on a light background.\nrun(\"Find Maxima...\", \"prominence=100 output=[Point Selection]\");\npositions = \"[\";\nnumber_of_objects = 0;\nif (selectionType() == 10) {\n    getSelectionCoordinates(xs, ys);\n    number_of_objects = xs.length;\n    for (i = 0; i < xs.length; i++) {\n        if (i > 0) positions += \",\";\n        positions += \"{\\\"x\\\":\" + d2s(xs[i], 0) + \",\\\"y\\\":\" + d2s(ys[i], 0) + \"}\";\n    }\n}\npositions += \"]\";\nresults = \"{\\\"positions\\\":\" + positions + \",\\\"number_of_objects\\\":\" + number_of_objects + \",\\\"coordinate_system\\\":\\\"image_pixels\\\"}\";\nclose();\n"
+    }
+  }
+}

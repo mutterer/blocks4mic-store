@@ -1,0 +1,17 @@
+{
+  "schema_version": 1,
+  "id": "python-object-detection",
+  "title": "Object detection (Python)",
+  "author": "Jerome Mutterer",
+  "description": "Detect objects in a 2D image using Gaussian smoothing, background subtraction, thresholding, and connected components. Returns pixel positions, areas, object count, and a mask image. Acquire an image before this block.",
+  "version": "1.0.0",
+  "block": {
+    "type": "python_processing",
+    "fields": {
+      "LABEL": "Object detection"
+    },
+    "extraState": {
+      "code": "# Acquire an image before this block. All detected coordinates below are pixels.\n# Available: image (2D intensity), rgb_image (original color, or None),\n# np, ndimage, tifffile, metadata, payload, params, inputs.\nif image is None:\n    raise ValueError(\"Place an acquire block before Python image processing\")\n\nsmooth = ndimage.gaussian_filter(image.astype(np.float32), 1.0)\nbackground = ndimage.gaussian_filter(smooth, 15.0)\nsignal = np.maximum(smooth - background, 0)\nthreshold = float(signal.mean() + 3.0 * signal.std())\nlabels, _ = ndimage.label(signal > threshold)\nareas = np.bincount(labels.ravel())\nobject_ids = np.flatnonzero(areas >= 8)\nobject_ids = object_ids[object_ids != 0]  # exclude background\ncenters = ndimage.center_of_mass(signal, labels, object_ids)\n\npositions = [\n    {\"x\": float(column), \"y\": float(row), \"unit\": \"px\",\n     \"area_px\": int(areas[label])}\n    for label, (row, column) in zip(object_ids, centers)\n]\nresult = {\n    \"positions\": positions,\n    \"number_of_objects\": len(positions),\n    \"coordinate_system\": \"image_pixels\",\n}\n# Show the detected-object mask in the live image panel.\nimage = np.isin(labels, object_ids)\nprint(f\"Detected {len(positions)} objects\")\n\n# Configure Pixel Size Calibration and its affine transform in Micro-Manager, then get result key\n# positions to convert these pixels automatically. Alternatively output stage coordinates:\n# result = {\"positions\": [{\"x\": 100.0, \"y\": 200.0, \"z\": 5.0}],\n#           \"coordinate_system\": \"stage_um\", \"number_of_objects\": 1}\n"
+    }
+  }
+}
